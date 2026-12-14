@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown Notes — заметки</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap');
+:root{--bg:#fbf8f1;--fg:#2c2a26;--red:#e63946}
+body.dark{--bg:#2c2a26;--fg:#fbf8f1}
+:root,body{--side:color-mix(in srgb,var(--fg) 4%,var(--bg));--line:color-mix(in srgb,var(--fg) 13%,var(--bg));--muted:color-mix(in srgb,var(--fg) 55%,var(--bg))}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--fg);display:grid;grid-template-columns:290px 1fr;transition:background .2s,color .2s}
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.top{padding:18px 16px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+.top h1{font-family:Lora,Georgia,serif;font-size:24px;font-style:italic;display:flex;justify-content:space-between;align-items:center}
+.top h1 span{color:var(--red);font-style:normal}
+.top h1 button{background:none;border:1px solid var(--line);border-radius:50%;width:32px;height:32px;font-size:14px;cursor:pointer;color:var(--fg)}
+.new{background:var(--red);color:#fbf8f1;border:none;border-radius:4px;padding:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.search{border:1px solid var(--line);border-radius:4px;padding:9px 11px;background:var(--bg);color:var(--fg);font-size:14px;font-family:inherit}
+.list{overflow-y:auto;flex:1;padding:8px}
+.item{padding:11px 12px;border-radius:4px;cursor:pointer;margin-bottom:2px;border-left:3px solid transparent}
+.item:hover{background:var(--line)}
+.item.active{background:var(--bg);border-left-color:var(--red)}
+.item b{display:block;font-family:Lora,Georgia,serif;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item span{font-size:12px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.item b .pin{color:var(--red);display:inline;font-size:inherit;margin:0}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{display:flex;gap:4px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar .title{flex:1;min-width:150px;border:none;background:none;font-family:Lora,Georgia,serif;font-size:24px;font-weight:700;color:var(--fg);outline:none}
+.bar button{background:none;border:1px solid var(--line);color:var(--fg);border-radius:4px;padding:6px 10px;cursor:pointer;font-size:13px;font-family:inherit}
+.bar button:hover{border-color:var(--fg)}
+.bar button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.panes{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:0}
+.panes.edit{grid-template-columns:1fr}.panes.edit .preview{display:none}
+.panes.view{grid-template-columns:1fr}.panes.view textarea{display:none}
+textarea{border:none;border-right:1px solid var(--line);padding:24px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:14px;line-height:1.7;resize:none;background:var(--side);color:var(--fg);outline:none;min-height:0}
+.preview{padding:26px 34px;overflow-y:auto;line-height:1.75;font-size:17px;font-family:Lora,Georgia,serif;max-width:760px}
+.preview h1,.preview h2,.preview h3{margin:20px 0 8px;line-height:1.25}
+.preview h1{font-size:32px}.preview h2{font-size:24px}.preview h3{font-size:19px}
+.preview h1::after{content:"";display:block;width:48px;height:3px;background:var(--red);margin-top:10px}
+.preview p,.preview ul,.preview ol,.preview blockquote,.preview pre{margin-bottom:12px}
+.preview ul,.preview ol{padding-left:24px}
+.preview code{font-family:"IBM Plex Mono",monospace;background:var(--line);padding:2px 6px;border-radius:3px;font-size:14px}
+.preview pre{background:var(--fg);color:var(--bg);padding:16px;border-radius:4px;overflow-x:auto}
+.preview pre code{background:none;padding:0;color:inherit}
+.preview blockquote{border-left:3px solid var(--red);padding-left:16px;font-style:italic;color:var(--muted)}
+.preview a{color:var(--red)}
+.preview hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+.preview li.task{list-style:none;margin-left:-20px}
+.status{font-size:12px;color:var(--muted);padding:6px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace}
+.empty{display:flex;align-items:center;justify-content:center;flex:1;color:var(--muted);font-family:Lora,serif;font-style:italic}
+.menu{display:none}
+@media(max-width:760px){
+  body{grid-template-columns:1fr}
+  aside{position:fixed;inset:0 25% 0 0;z-index:5;transform:translateX(-100%);transition:transform .25s;box-shadow:4px 0 20px rgba(0,0,0,.2)}
+  body.side aside{transform:none}
+  .menu{display:inline-block}
+  .panes{grid-template-columns:1fr}.panes:not(.view):not(.edit) .preview{display:none}
+}
+</style>
+</head>
+<body>
+<aside>
+  <div class="top">
+    <h1>Заметки<span>.</span> <button id="theme" title="Тема">◐</button></h1>
+    <button class="new" id="new">+ Новая заметка</button>
+    <input class="search" id="search" placeholder="Поиск…">
+  </div>
+  <div class="list" id="list"></div>
+</aside>
+<main id="main"></main>
+<script>
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const welcome=`# Добро пожаловать! 👋
+
+Это **Markdown Notes** — заметки с форматированием.
+
+## Что умеет
+- Писать *курсив*, **жирный** и ~~зачёркнутый~~ текст
+- Списки задач:
+- [x] Создать первую заметку
+- [ ] Попробовать тёмную тему
+- Ссылки: [GitHub](https://github.com)
+- \`код в строке\`
+
+> Всё сохраняется в браузере автоматически.
+
+\`\`\`
+function hello(){
+  return "Привет!";
+}
+\`\`\`
+
+---
+1. Нажмите «+ Новая заметка»
+2. Пишите слева, результат — справа`;
+let notes=store.get('mn-notes',[{id:1,title:'Добро пожаловать',body:welcome,pinned:true,updated:Date.now()}]);
+let current=store.get('mn-current',notes[0]&&notes[0].id), view='split';
+const $=id=>document.getElementById(id);
+if(store.get('mn-dark',false))document.body.classList.add('dark');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function inline(s){return s.replace(/`([^`]+)`/g,(m,c)=>'<code>'+c+'</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>').replace(/~~([^~]+)~~/g,'<s>$1</s>').replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')}
+function md(src){
+  const lines=esc(src).split('\n');let html='',list=null,code=false,buf=[];
+  const close=()=>{if(list){html+=`</${list}>`;list=null}};
+  for(const l of lines){
+    if(l.startsWith('```')){if(code){html+='<pre><code>'+buf.join('\n')+'</code></pre>';buf=[];code=false}else{close();code=true}continue}
+    if(code){buf.push(l);continue}
+    let m;
+    if(m=l.match(/^(#{1,3})\s+(.*)/)){close();html+=`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`}
+    else if(/^---+$/.test(l)){close();html+='<hr>'}
+    else if(m=l.match(/^&gt;\s?(.*)/)){close();html+=`<blockquote>${inline(m[1])}</blockquote>`}
+    else if(m=l.match(/^[-*]\s+\[( |x)\]\s+(.*)/i)){if(list!=='ul'){close();html+='<ul>';list='ul'}html+=`<li class="task">${m[1].toLowerCase()==='x'?'☑':'☐'} ${inline(m[2])}</li>`}
+    else if(m=l.match(/^[-*]\s+(.*)/)){if(list!=='ul'){close();html+='<ul>';list='ul'}html+=`<li>${inline(m[1])}</li>`}
+    else if(m=l.match(/^\d+\.\s+(.*)/)){if(list!=='ol'){close();html+='<ol>';list='ol'}html+=`<li>${inline(m[1])}</li>`}
+    else if(!l.trim()){close()}
+    else{close();html+=`<p>${inline(l)}</p>`}
+  }
+  if(code)html+='<pre><code>'+buf.join('\n')+'</code></pre>';
+  close();return html;
+}
+function save(){store.set('mn-notes',notes);store.set('mn-current',current)}
+function ago(t){const s=(Date.now()-t)/1000;if(s<60)return 'только что';if(s<3600)return Math.floor(s/60)+' мин назад';if(s<86400)return Math.floor(s/3600)+' ч назад';return new Date(t).toLocaleDateString('ru-RU')}
+function renderList(){
+  const q=$('search').value.toLowerCase();
+  const list=notes.filter(n=>(n.title+n.body).toLowerCase().includes(q)).sort((a,b)=>(b.pinned-a.pinned)||(b.updated-a.updated));
+  $('list').innerHTML=list.map(n=>`<div class="item ${n.id===current?'active':''}" data-id="${n.id}"><b>${n.pinned?'<span class="pin">●</span> ':''}${esc(n.title||'Без названия')}</b><span>${ago(n.updated)} · ${esc(n.body.replace(/[#*`>\-\[\]]/g,'').slice(0,60))}</span></div>`).join('')||'<div style="padding:12px;color:var(--muted);font-size:14px">Ничего не найдено</div>';
+}
+function renderMain(){
+  const n=notes.find(x=>x.id===current);
+  if(!n){$('main').innerHTML='<div class="bar"><button class="menu" id="menu">☰</button></div><div class="empty">Создайте первую заметку</div>';$('menu').onclick=()=>document.body.classList.toggle('side');return}
+  $('main').innerHTML=`<div class="bar"><button class="menu" id="menu">☰</button><input class="title" id="title" value="${esc(n.title).replace(/"/g,'&quot;')}" placeholder="Название">
+    <button data-v="edit">Редактор</button><button data-v="split">Оба</button><button data-v="view">Просмотр</button>
+    <button id="pin">${n.pinned?'Открепить':'Закрепить'}</button><button id="dl" title="Скачать .md">⬇</button><button id="del" title="Удалить">🗑</button></div>
+    <div class="panes ${view}" id="panes"><textarea id="body" placeholder="Пишите в Markdown…">${esc(n.body)}</textarea><div class="preview" id="preview"></div></div>
+    <div class="status"><span id="count"></span><span id="saved">Сохранено</span></div>`;
+  document.querySelectorAll('[data-v]').forEach(b=>{b.classList.toggle('on',b.dataset.v===view);b.onclick=()=>{view=b.dataset.v;renderMain()}});
+  const upd=()=>{$('preview').innerHTML=md(n.body);const w=n.body.trim()?n.body.trim().split(/\s+/).length:0;$('count').textContent=`${w} слов · ${n.body.length} символов`};
+  upd();
+  let t;
+  const changed=()=>{n.updated=Date.now();$('saved').textContent='Сохранение…';clearTimeout(t);t=setTimeout(()=>{save();$('saved').textContent='Сохранено';renderList()},400)};
+  $('body').oninput=e=>{n.body=e.target.value;upd();changed()};
+  $('title').oninput=e=>{n.title=e.target.value;changed()};
+  $('pin').onclick=()=>{n.pinned=!n.pinned;save();renderList();renderMain()};
+  $('del').onclick=()=>{if(!confirm('Удалить заметку «'+(n.title||'Без названия')+'»?'))return;notes=notes.filter(x=>x!==n);current=notes[0]&&notes[0].id;save();renderList();renderMain()};
+  $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([n.body],{type:'text/markdown'}));a.download=(n.title||'note').replace(/[^\wа-яё -]/gi,'')+'.md';a.click()};
+  $('menu').onclick=()=>document.body.classList.toggle('side');
+}
+$('list').onclick=e=>{const it=e.target.closest('.item');if(!it)return;current=+it.dataset.id;save();renderList();renderMain();document.body.classList.remove('side')};
+$('new').onclick=()=>{const n={id:Date.now(),title:'Новая заметка',body:'',pinned:false,updated:Date.now()};notes.push(n);current=n.id;save();renderList();renderMain();document.body.classList.remove('side');$('title').select()};
+$('search').oninput=renderList;
+$('theme').onclick=()=>{document.body.classList.toggle('dark');store.set('mn-dark',document.body.classList.contains('dark'))};
+renderList();renderMain();
+</script>
+</body>
+</html>
